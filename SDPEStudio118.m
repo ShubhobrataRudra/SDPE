@@ -805,16 +805,17 @@ out=struct('maxSquaredError',maxima,'estimate',mean(pair),'se',std(pair)/sqrt(N/
 end
 
 function f=studioUI(visibility,initialNet,initialOptions,comparisonKind,initialPage)
-ink=[.09 .17 .23]; slate=[.22 .32 .38]; paper=[.975 .98 .98]; white=[1 1 1]; accent=[.0 .39 .36];
+ink=[.09 .18 .28]; slate=[.29 .37 .46]; paper=[.958 .965 .978]; white=[1 1 1]; accent=[0 .35 .58];
 f=figure('Name','SDPE Studio | Networks','NumberTitle','off','MenuBar','none','Toolbar','none',...
     'Units','pixels','Position',studioBounds(1330,845),'Color',paper,'Visible','off','Tag','SDPEStudio118');
-top=panel(f,[0 .91 1 .09],ink);
-titleNet=txt(top,[0 0 1 1],'Network workspace',16,white,ink,'bold');
-netAuthor=txt(top,[0 0 1 1],'Shubhobrata Rudra',10,[.84 .92 .94],ink,'normal','right');
-toCircuit=button(top,[0 0 1 1],'Circuit study',@(s,e)attempt(@openCircuit),'openCircuit',white,ink);
+top=panel(f,[0 .91 1 .09],white);
+titleNet=txt(top,[0 0 1 1],'Network workspace',16,ink,white,'bold');
+netAuthor=txt(top,[0 0 1 1],'Stochastic power systems',10,slate,white,'normal','right');
+toCircuit=button(top,[0 0 1 1],'Circuit study',@(s,e)attempt(@openCircuit),'openCircuit',[.92 .95 .98],ink);
 set(toCircuit,'TooltipString','Return to the circuit study. Network edits stay in this window.');
-nav=panel(f,[0 .07 .2 .84],[.925 .945 .947]); pagePanel=panel(f,[.2 .07 .8 .84],paper);
+nav=panel(f,[0 .07 .2 .84],[.92 .94 .965]); pagePanel=panel(f,[.2 .07 .8 .84],paper);
 fileBar=panel(f,[0 0 1 .07],white);
+frame=publicationFrame(top,fileBar);
 status=txt(fileBar,[0 0 1 1],'',10,ink,white,'normal'); set(status,'Tag','status');
 caseNames={'fourBus','case9','case14','case30','case39','case57','118-bus paper protocol','Imported / edited'};
 pages={'Response','Network editor','Gain design','Frozen law','Averaging error','Sample paths','Local realisation','Electromagnetic plant','Matrices and checks','Parameters','Paper comparison','Matrix replay'};
@@ -862,6 +863,7 @@ layoutNetworkUI(); refresh(); set(f,'SizeChangedFcn',@(win,evt)layoutNetworkUI()
         topH=56; footH=52; if W<950, footH=76; end
         hh=max(1,H-topH-footH);
         pixelBox(top,[1 H-topH+1 W topH]); pixelBox(fileBar,[1 1 W footH]);
+        layoutPublicationFrame(frame,W,topH,footH);
         pixelBox(titleNet,[17 12 271 33]); pixelBox(netAuthor,[W-355 16 180 22]);
         pixelBox(toCircuit,[W-149 12 132 33]); pixelBox(views,[max(9,W-387) 11 219 33]);
         set(titleNet,'Visible',onOff(~compact || W>=702)); set(netAuthor,'Visible',onOff(~compact));
@@ -960,8 +962,8 @@ layoutNetworkUI(); refresh(); set(f,'SizeChangedFcn',@(win,evt)layoutNetworkUI()
     function refresh()
         set(views,'Value',page); setappdata(f,'ExportResults',{}); delete(get(pagePanel,'Children')); plotted=[]; rowSel=[]; fieldTable=[];
         for j=1:numel(buttons)
-            if j==page, set(buttons{j},'BackgroundColor',ink,'ForegroundColor',white,'FontWeight','bold');
-            else, set(buttons{j},'BackgroundColor',[.96 .97 .97],'ForegroundColor',ink,'FontWeight','normal'); end
+            if j==page, set(buttons{j},'BackgroundColor',accent,'ForegroundColor',white,'FontWeight','bold');
+            else, set(buttons{j},'BackgroundColor',[.965 .975 .99],'ForegroundColor',ink,'FontWeight','normal'); end
         end
         txt(pagePanel,[.027 .917 .95 .075],pages{page},19,ink,paper,'bold');
         switch page
@@ -986,11 +988,11 @@ layoutNetworkUI(); refresh(); set(f,'SizeChangedFcn',@(win,evt)layoutNetworkUI()
     end
     function subtitle(s), txt(pagePanel,[.029 .852 .95 .058],s,10,slate,paper,'normal'); end
     function ax=axesAt(rect)
-        ax=axes('Parent',pagePanel,'Units','normalized','Position',rect,'Color',white,'FontSize',9,'Box','off');
+        ax=axes('Parent',pagePanel,'Units','normalized','Position',rect,'Color',white,'FontSize',9,'FontName','Helvetica','XColor',slate,'YColor',slate,'Box','off');
     end
     function h=dataAt(pos,heads,data,tag)
         h=uitable('Parent',pagePanel,'Units','normalized','Position',pos,'Data',data,'ColumnName',heads,...
-            'RowName',[],'FontSize',10,'Tag',tag);
+            'RowName',[],'FontSize',10,'FontName','Helvetica','ForegroundColor',ink,'BackgroundColor',[white; .95 .965 .982],'Tag',tag);
         widths=cellfun(@(v)max(82,min(255,ceil(7.5*numel(v)+19))),heads);
         if strcmp(tag,'responseTable'), widths=[112 135 104 106 75 90 116 155]; end
         if strcmp(tag,'paperTable'), widths=[132 230 90 97 151]; end
@@ -1397,12 +1399,29 @@ keys={'ell','qGrid','dcGrid','lambda','rho','eta','ellMax','margin','hz','T','dt
 labels={'Entered ell_q, ell_dc','ell_q grid','ell_dc grid','KL weight lambda','Effort weight rho','Gain weight eta','Frobenius gain bound','Spectral margin (1/s)','Base frequency (Hz)','Horizon T (s)','Maximum observation step (s)','Epsilon grid','Local stopping radius','Number of paths (even)','Random seed','Surrogate fast time constant (s)','Frozen fast standard deviation','Direct white diffusion multiplier','OU power SD (% of rating)','OU frequency measurement SD (mHz)','Power correlation time (s)','Measurement correlation time (s)','Reference angle SD (rad)','Reference frequency SD (Hz)','Reference DC SD / vdc*','DC-current effort weight','Frozen drift bias (whitened)','Droop DC gain','iDroop high-frequency gain','iDroop pole rate (1/s)','Electromagnetic bus capacitance (pu time)','Electromagnetic source resistance (pu)','Electromagnetic source reactance (pu)','Electromagnetic modulation magnitude','Electromagnetic induced voltage (pu)','KL-weight sweep','Full gain iteration budget','Projected gradient tolerance','Maximum droop gain for sharing fit','Conservative AC/DC exchange rate (1/s)','Largest epsilon in log-log fit'};
 end
 
+function marks=publicationFrame(head,foot)
+% Restrained publication-style frame. Signature is decorative, not a control.
+line=[.79 .84 .89]; blue=[0 .35 .58]; white=[1 1 1];
+marks.top=panel(head,[0 .96 1 .04],blue);
+marks.headRule=panel(head,[0 0 1 .01],line);
+marks.footRule=panel(foot,[0 .99 1 .01],line);
+marks.signature=txt(foot,[0 0 1 1],'Rudra',5,[.68 .74 .80],white,'normal','right');
+set(marks.signature,'Tag','frameSignature');
+end
+
+function layoutPublicationFrame(marks,W,topH,footH)
+pixelBox(marks.top,[1 topH-2 W 3]);
+pixelBox(marks.headRule,[1 1 W 1]);
+pixelBox(marks.footRule,[1 footH W 1]);
+pixelBox(marks.signature,[max(1,W-53) 1 47 9]);
+end
+
 function h=panel(p,pos,c)
 h=uipanel('Parent',p,'Units','normalized','Position',pos,'BorderType','none','BackgroundColor',c);
 end
 function h=txt(p,pos,s,sz,col,bg,weight,align)
 if nargin<8, align='left'; end
-h=uicontrol('Parent',p,'Style','text','Units','normalized','Position',pos,'String',s,'FontSize',sz,...
+h=uicontrol('Parent',p,'Style','text','Units','normalized','Position',pos,'String',s,'FontSize',sz,'FontName','Helvetica',...
     'ForegroundColor',col,'BackgroundColor',bg,'FontWeight',weight,'HorizontalAlignment',align);
 if strcmp(align,'left')&&sz<=12&&ischar(s)&&numel(s)>65
     setappdata(h,'SourceText',s); set(h,'TooltipString',s); wrapLabel(h);
@@ -1439,18 +1458,18 @@ set(h,'String',strjoin(lines,sprintf('\n')),'Units',units);
 end
 
 function h=button(p,pos,s,fn,tag,bg,fg)
-if nargin<6, bg=[.93 .95 .95]; end
-if nargin<7, fg=[.09 .17 .23]; end
-h=uicontrol('Parent',p,'Style','pushbutton','Units','normalized','Position',pos,'String',s,'FontSize',10,...
+if nargin<6, bg=[.92 .95 .98]; end
+if nargin<7, fg=[.09 .18 .28]; end
+h=uicontrol('Parent',p,'Style','pushbutton','Units','normalized','Position',pos,'String',s,'FontSize',10,'FontName','Helvetica',...
     'BackgroundColor',bg,'ForegroundColor',fg,'Callback',fn,'Tag',tag);
 end
 function h=popup(p,pos,items,fn,tag)
 h=uicontrol('Parent',p,'Style','popupmenu','Units','normalized','Position',pos,'String',items,...
-    'FontSize',10,'BackgroundColor','white','ForegroundColor',[.07 .18 .23],'Callback',fn,'Tag',tag);
+    'FontSize',10,'FontName','Helvetica','BackgroundColor','white','ForegroundColor',[.09 .18 .28],'Callback',fn,'Tag',tag);
 end
 function h=entry(p,pos,s,fn,tag)
 h=uicontrol('Parent',p,'Style','edit','Units','normalized','Position',pos,'String',s,'BackgroundColor','white',...
-    'FontSize',10,'ForegroundColor',[.07 .18 .23],'Callback',fn,'Tag',tag);
+    'FontSize',10,'FontName','Helvetica','ForegroundColor',[.09 .18 .28],'Callback',fn,'Tag',tag);
 end
 function label=getPopupLabel(p,tag)
 h=findobj(p,'Tag',tag); labels=get(h,'String'); label=labels{get(h,'Value')};
@@ -3090,17 +3109,17 @@ c=theoremConfig(c); plant=theoremPlant(c);
 if nargin<3, startPage=1; end
 page=startPage; run=[]; id=1; mode=1; frozen=[]; syn=[]; paper=[]; gainView=1; paperView=1;
 lambda=.1; x=[]; u=[]; direction=[1;0;0;0;0]; amplitude=.2; busy=false;
-ink=[.07 .18 .23]; slate=[.22 .33 .39]; accent=[.00 .37 .34];
-bg=[.96 .975 .977]; soft=[.897 .933 .94]; white=[1 1 1];
+ink=[.09 .18 .28]; slate=[.29 .37 .46]; accent=[0 .35 .58];
+bg=[.958 .965 .978]; soft=[.92 .94 .965]; white=[1 1 1];
 names={'Test circuit','Frozen model','Gain design','Path errors','Performance','IEEE 118-bus'};
 refs={'Section II','Section III-A/B, Propositions 1 and 2','Section IV-C, Proposition 4',...
       'Section III-C, Proposition 3 and Section V-B, Theorem 5','Section V-B, Theorem 5','Section VI, Table I'};
 f=figure('Name','SDPE Studio | Stochastic power systems','NumberTitle','off','MenuBar','none','ToolBar','none',...
     'Units','pixels','Position',studioBounds(1200,795),'Visible','off','Color',bg,'Tag','SDPEResearch');
-head=panel(f,[0 .91 1 .09],ink);
-brand=txt(head,[0 0 1 1],'SDPE Studio',17,white,ink,'bold');
-credit=txt(head,[0 0 1 1],'Shubhobrata Rudra',10,[.84 .92 .94],ink,'normal','right');
-network=button(head,[0 0 1 1],'Network editor',@(s,e)guard(@openNetwork),'researchNetwork',white,ink);
+head=panel(f,[0 .91 1 .09],white);
+brand=txt(head,[0 0 1 1],'SDPE Studio',17,ink,white,'bold');
+credit=txt(head,[0 0 1 1],'Stochastic power systems',10,slate,white,'normal','right');
+network=button(head,[0 0 1 1],'Network editor',@(s,e)guard(@openNetwork),'researchNetwork',[.92 .95 .98],ink);
 set(network,'TooltipString','Open the editable network workbench in a separate window.');
 rail=panel(f,[0 .07 .2 .84],soft);
 caption=txt(rail,[0 0 1 1],'Studies',12,ink,soft,'bold');
@@ -3115,6 +3134,7 @@ picker=popup(head,[0 0 1 1],choices,@(s,e)go(get(s,'Value')),'researchPages');
 set(picker,'TooltipString','Choose a study (Ctrl+1 to Ctrl+6).');
 pane=panel(f,[.2 .07 .8 .84],bg); set(pane,'Tag','researchBody');
 foot=panel(f,[0 0 1 .07],white);
+frame=publicationFrame(head,foot);
 notice=txt(foot,[0 0 1 1],'',10,slate,white,'normal'); set(notice,'Tag','researchStatus');
 plotBtn=button(foot,[0 0 1 1],'Plot',@(s,e)guard(@()openStudyPlot(f)),'researchPlot');
 csvBtn=button(foot,[0 0 1 1],'Save CSV',@(s,e)guard(@()saveView('csv')),'exportCSV');
@@ -3141,6 +3161,7 @@ end
         topH=58; footH=52; if W<770, footH=76; end
         bodyH=max(1,H-topH-footH);
         pixelBox(head,[1 H-topH+1 W topH]); pixelBox(foot,[1 1 W footH]);
+        layoutPublicationFrame(frame,W,topH,footH);
         pixelBox(rail,[1 footH+1 204 bodyH]); pixelBox(pane,[left+1 footH+1 max(1,W-left) bodyH]);
         pixelBox(brand,[20 14 180 32]); pixelBox(credit,[W-359 18 187 22]);
         pixelBox(network,[W-150 13 134 33]);
@@ -3198,7 +3219,7 @@ end
     end
     function showTable(pos,labels,rows,widths)
         tb=uitable('Parent',pane,'Units','normalized','Position',pos,'Data',rows,'ColumnName',labels,...
-            'RowName',[],'FontSize',10,'ForegroundColor',ink,'BackgroundColor',[white; .94 .963 .97],...
+            'RowName',[],'FontSize',10,'FontName','Helvetica','ForegroundColor',ink,'BackgroundColor',[white; .95 .965 .982],...
             'ColumnEditable',false(1,numel(labels)),'Tag','researchTable');
         setappdata(tb,'StudyWidths',widths);
     end
@@ -3211,7 +3232,7 @@ end
         setappdata(f,'CurrentResearchPage',page); setappdata(f,'ResearchConfig',c);
         setappdata(f,'ActiveView',names{page}); set(picker,'Value',page);
         for j=1:numel(by)
-            if j==page, set(by{j},'BackgroundColor',ink,'ForegroundColor',white,'FontWeight','bold');
+            if j==page, set(by{j},'BackgroundColor',accent,'ForegroundColor',white,'FontWeight','bold');
             else, set(by{j},'BackgroundColor',soft,'ForegroundColor',ink,'FontWeight','normal'); end
         end
         set(network,'String','Network editor','TooltipString','Open the editable network workspace.');
